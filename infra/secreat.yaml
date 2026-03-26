@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: backend-secret
+type: Opaque
+stringData:
+  POSTGRES_DB: "ecosim"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-db:5432/ecosim"
+  SPRING_DATASOURCE_USERNAME: "ecosim"
+  SPRING_DATASOURCE_PASSWORD: "ecosim"
+  SPRING_DATA_REDIS_HOST: "redis"
+  JWT_SECRET: "vmsrehkbuckettestbacktokenKeyforEcoSimulationProject2026SSAFY"
+  GOOGLE_CLIENT_ID: "675148698765-ev509tgo2m9cidvf1tv5ddi04gjkca9j.apps.googleusercontent.com"
+  GOOGLE_CLIENT_SECRET: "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"
