@@ -1,5 +1,6 @@
 // 각 단계의 결과를 저장할 맵
 def stageResults = [
+    'Backend Test': '➖ Skipped',
     'Backend Build': '➖ Skipped',
     'Frontend Build': '➖ Skipped',
     'K8s Deployment': '➖ Skipped',
@@ -53,6 +54,33 @@ pipeline {
                         returnStdout: true
                     ).trim()
                     echo "변경된 파일 목록:\n${env.CHANGED_FILES}"
+                }
+            }
+        }
+
+        stage('Backend Test') {
+            when {
+                anyOf {
+                    expression { env.CHANGED_FILES?.split('\n')?.any { it.startsWith('backend/') } }
+                    buildingTag()
+                    triggeredBy 'UserIdCause'
+                }
+            }
+            steps {
+                script {
+                    try {
+                        // JUnit 테스트 + JaCoCo 커버리지 검증(최소 80%). 미달/실패 시 파이프라인 중단.
+                        docker.image('eclipse-temurin:25-jdk-alpine').inside('-v /var/run/docker.sock:/var/run/docker.sock') {
+                            dir('backend') {
+                                sh 'chmod +x ./gradlew'
+                                sh './gradlew test jacocoTestCoverageVerification --no-daemon'
+                            }
+                        }
+                        stageResults['Backend Test'] = '✅ Success'
+                    } catch (e) {
+                        stageResults['Backend Test'] = '❌ Failed (테스트 실패 또는 커버리지 80% 미달)'
+                        throw e
+                    }
                 }
             }
         }
@@ -132,6 +160,7 @@ pipeline {
                                 echo "\${KUBE_CONTENT}" | base64 -d > kubeconfig
                                 export KUBECONFIG=kubeconfig
                                 kubectl apply -f infra/k8s/deployment.yaml
+                                kubectl apply -f infra/k8s/hpa.yaml
                                 rm kubeconfig
                             """
 

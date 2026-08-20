@@ -1,0 +1,20 @@
+# Backend HorizontalPodAutoscaler
+# CPU 사용률이 목표치를 넘으면 backend-app replica를 자동으로 늘리고, 내려가면 줄인다.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend-app
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

@@ -2,6 +2,7 @@ package com.ssafy.ecosim.domain.market.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,7 @@ public class MatchingScheduler {
      * 0.1초마다 모든 대상 아이템(1, 2, 3)에 대해 매칭을 실행합니다.
      */
     @Scheduled(fixedRate = 100)
+    @SchedulerLock(name = "MatchingScheduler_runMatching", lockAtMostFor = "PT1S", lockAtLeastFor = "PT90MS")
     public void runMatching() {
         for (Integer itemId : TARGET_ITEM_IDS) {
             try {

@@ -6,6 +6,7 @@ import com.ssafy.ecosim.domain.market.service.CandleAggregator;
 import com.ssafy.ecosim.global.util.GameTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -81,6 +82,7 @@ public class GameTimeScheduler {
      * 매 1초마다 게임시간 증가 (144초 진행)
      */
     @Scheduled(fixedRate = 1000)
+    @SchedulerLock(name = "GameTimeScheduler_incrementGameTime", lockAtMostFor = "PT2S", lockAtLeastFor = "PT900MS")
     public void incrementGameTime() {
         try {
             // 누적 게임시간 증가

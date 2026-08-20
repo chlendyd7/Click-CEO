@@ -9,6 +9,7 @@ import com.ssafy.ecosim.domain.market.repository.redis.OrderBookManager;
 import com.ssafy.ecosim.global.util.GameTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -50,6 +51,7 @@ public class BotOrderScheduler {
     private static final int MAX_TPS = 50;
 
     @Scheduled(fixedRate = 1000) // 1초마다 모든 아이템에 대해 가상 주문 생성 실행
+    @SchedulerLock(name = "BotOrderScheduler_generateVirtualOrderTick", lockAtMostFor = "PT2S", lockAtLeastFor = "PT900MS")
     public void generateVirtualOrderTick() {
         for (Long itemId : TARGET_ITEM_IDS) {
             // 아이템별 상태 객체가 없으면 생성 후 시뮬레이션 진행
